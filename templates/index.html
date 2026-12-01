@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Quick-Note</title>
+  <style>
+    body { font-family: Arial; max-width: 800px; margin: 30px auto; padding: 0 15px; }
+    textarea { width: 100%; height: 100px; padding: 10px; box-sizing: border-box; }
+    button { padding: 8px 16px; background: #2563eb; color: white; border: 0; border-radius: 6px; cursor: pointer; }
+    .note { background: #f3f4f6; padding: 10px; margin: 10px 0; border-radius: 6px; }
+    .note small { color: gray; display: block; margin-bottom: 5px; }
+  </style>
+</head>
+<body>
+  <h2>Quick-Note</h2>
+  <textarea id="content" placeholder="Type your note here..."></textarea><br><br>
+  <button onclick="saveNote()">Save Note</button>
+
+  <h3>Your Saved Notes</h3>
+  <div id="notes"></div>
+
+  <script>
+    async function loadNotes() {
+      const res = await fetch("/api/notes");
+      const notes = await res.json();
+      let html = "";
+      for (const n of notes) {
+        html += `<div class="note">
+                   <small>${n.created_at}</small>
+                   ${n.content}<br><br>
+                   <button onclick="deleteNote(${n.id})">Delete</button>
+                 </div>`;
+      }
+      document.getElementById("notes").innerHTML = html;
+    }
+
+    async function saveNote() {
+      const content = document.getElementById("content").value;
+      await fetch("/api/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: content })
+      });
+      document.getElementById("content").value = "";
+      loadNotes();
+    }
+
+    async function deleteNote(id) {
+      await fetch("/api/notes/" + id, { method: "DELETE" });
+      loadNotes();
+    }
+
+    loadNotes();
+  </script>
+</body>
+</html>
